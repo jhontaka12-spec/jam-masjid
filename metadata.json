@@ -1,0 +1,6 @@
+{
+  "name": "Jam Digital Masjid — TV & HP",
+  "description": "Aplikasi Jam Digital Masjid untuk Android TV dan HP dengan jadwal sholat otomatis, hitung mundur iqamah, serta pembuat proyek APK Android.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

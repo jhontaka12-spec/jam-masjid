@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f3b64" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Jam Digital Masjid — TV &amp; HP</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-theme="jasma">
+  <!-- FULLSCREEN BACKGROUND LAYER -->
+  <div class="bg-image" id="bgImage" aria-hidden="true"></div>
+  <div class="bg-scrim" id="bgScrim" aria-hidden="true"></div>
+
+  <div class="app-shell" id="appShell">
+    <!-- TOP HEADER BAR -->
+    <header class="top-bar">
+      <!-- Left: Day & Date -->
+      <div class="date-cluster">
+        <div class="date-day" id="dayName">Sabtu</div>
+        <div class="date-gregorian" id="gregorianDate">30 November 2026</div>
+        <div class="date-hijri" id="hijriDate">20 Jumadil Akhir 1448</div>
+      </div>
+
+      <!-- Center: Mosque Logo & Identity -->
+      <div class="mosque-identity">
+        <div class="mosque-emblem" aria-hidden="true">
+          <svg viewBox="0 0 64 72" width="46" height="52">
+            <path d="M8 66 L8 28 Q32 4 56 28 L56 66 Z" fill="#f7d348" stroke="#182b49" stroke-width="3"/>
+            <circle cx="32" cy="27" r="7" fill="#182b49"/>
+            <path d="M21 56 L21 43 Q21 36 32 36 Q43 36 43 43 L43 56 Z" fill="#182b49"/>
+            <path d="M45 34 L51 30 M45 39 L52 39" stroke="#182b49" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="mosque-text">
+          <h1 id="mosqueName">Masjid Al-Ikhlas</h1>
+          <p id="mosqueAddress">Jl. Raya Harmoni No. 12, Indonesia</p>
+          <p class="mosque-phone" id="mosquePhone">HP: 0812-3456-7890</p>
+        </div>
+      </div>
+
+      <!-- Right: Digital Clock + Quick Actions -->
+      <div class="clock-cluster">
+        <div class="clock-display" id="clockDisplay">
+          <span class="clock-hm" id="clockHM">11:07</span>
+          <span class="clock-side">
+            <span class="clock-ampm" id="clockAmPm">WIB</span>
+            <span class="clock-sec" id="clockSec">26</span>
+          </span>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="icon-btn focusable" id="btnFullscreen" title="Layar Penuh (F)" aria-label="Layar Penuh">⛶</button>
+          <button type="button" class="icon-btn focusable" id="btnSettings" title="Pengaturan (S)" aria-label="Pengaturan">⚙</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CENTER OPEN STAGE (WALLPAPER SHOWCASE + FLOATING PILLS) -->
+    <main class="center-stage">
+      <div class="floating-pills">
+        <div class="glass-pill" id="nextPrayerPill">
+          <span id="nextPrayerLabel">Dzuhur</span>
+          <span>-</span>
+          <strong id="nextPrayerCountdown">00:16:34</strong>
+        </div>
+        <div class="glass-pill" id="eventPill">
+          <span id="eventLabel">Ramadhan 98 hari lagi</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- BOTTOM 6-COLUMN COLORED PRAYER BAR -->
+    <section class="prayer-strip" aria-label="Jadwal Waktu Sholat">
+      <div class="prayer-grid" id="prayerGrid">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- BOTTOM BLACK TICKER BAR -->
+    <footer class="ticker-bar" aria-label="Teks Berjalan">
+      <div class="ticker-viewport">
+        <div class="ticker-track" id="tickerTrack">
+          Janganlah engkau marah, niscaya bagimu sorga
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ADZAN / IQAMAH OVERLAY -->
+  <div class="iqamah-overlay hidden" id="iqamahOverlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+    <div class="overlay-card">
+      <div class="overlay-badge" id="overlayBadge">WAKTU SHOLAT TELAH TIBA</div>
+      <h2 class="overlay-title" id="overlayTitle">DZUHUR</h2>
+      <div class="overlay-timer" id="overlayTimer">10:00</div>
+      <p class="overlay-sub" id="overlaySub">Menuju Iqamah • Luruskan dan rapatkan shaf</p>
+      <button type="button" class="btn-secondary focusable" id="btnDismissOverlay">Tutup Tampilan (Esc)</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="settingsHeading">Pengaturan Jam Masjid</h2>
+        <button type="button" class="icon-btn focusable" id="btnCloseSettings" aria-label="Tutup Pengaturan">✕</button>
+      </div>
+
+      <form id="settingsForm" class="modal-body">
+        <div class="form-section">
+          <h3>Identitas Masjid</h3>
+          <div class="form-grid">
+            <label>
+              <span>Nama Masjid</span>
+              <input type="text" id="inpMosqueName" required />
+            </label>
+            <label>
+              <span>Alamat Masjid</span>
+              <input type="text" id="inpMosqueAddress" />
+            </label>
+            <label>
+              <span>No. HP / Pengurus</span>
+              <input type="text" id="inpMosquePhone" placeholder="HP: 0812-3456-7890" />
+            </label>
+            <label>
+              <span>Format Jam</span>
+              <select id="inpTimeFormat">
+                <option value="24">24 Jam (13:45)</option>
+                <option value="12">12 Jam (01:45 PM)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Latar Belakang (Wallpaper Masjid)</h3>
+          <div class="form-grid">
+            <label>
+              <span>Pilih Gambar dari HP / TV / PC</span>
+              <input type="file" id="inpBgFile" accept="image/*" />
+            </label>
+            <label>
+              <span>Atau Tempel URL Gambar</span>
+              <input type="text" id="inpBgUrl" placeholder="https://contoh.com/masjid.jpg" />
+            </label>
+            <label>
+              <span>Kegelapan Lapisan (<span id="bgDimVal">15</span>%)</span>
+              <input type="range" id="inpBgDim" min="0" max="85" value="15" />
+            </label>
+            <div class="gps-row">
+              <button type="button" class="btn-secondary focusable" id="btnClearBg">Pakai Latar Bawaan</button>
+            </div>
+          </div>
+          <div class="bg-preview-wrap">
+            <div class="bg-preview" id="bgPreview">Latar Bawaan (Masjid Senja)</div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Lokasi &amp; Jadwal Sholat</h3>
+          <div class="form-grid">
+            <label>
+              <span>Pilih Wilayah / Kota</span>
+              <select id="inpCityPreset"></select>
+            </label>
+            <label>
+              <span>Nama Wilayah (Isi / Tambah Sendiri)</span>
+              <input type="text" id="inpCityName" placeholder="Contoh: Kec. Mlati, Yogyakarta" />
+            </label>
+            <div class="gps-row sync-actions">
+              <button type="button" class="btn-secondary focusable" id="btnUseGPS">Ambil GPS</button>
+              <button type="button" class="btn-secondary focusable" id="btnAddCity">+ Simpan ke Daftar</button>
+              <button type="button" class="btn-danger focusable hidden" id="btnDeleteCity">Hapus Wilayah</button>
+            </div>
+            <div></div>
+            <label>
+              <span>Latitude</span>
+              <input type="number" step="0.0001" id="inpLat" required />
+            </label>
+            <label>
+              <span>Longitude</span>
+              <input type="number" step="0.0001" id="inpLng" required />
+            </label>
+            <label>
+              <span>Zona Waktu (UTC+)</span>
+              <select id="inpTimezone">
+                <option value="7">WIB (UTC+7)</option>
+                <option value="8">WITA (UTC+8)</option>
+                <option value="9">WIT (UTC+9)</option>
+              </select>
+            </label>
+            <label>
+              <span>Koreksi Hijriah (Hari)</span>
+              <input type="number" min="-2" max="2" id="inpHijriOffset" />
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Koreksi Jadwal Sholat (- / + Menit)</h3>
+          <div class="adj-grid">
+            <div class="adj-item">
+              <span>Shubuh</span>
+              <div class="stepper">
+                <button type="button" class="btn-step focusable" data-adj-target="adjSubuh" data-adj-delta="-1" aria-label="Kurangi Shubuh">−</button>
+                <input type="number" min="-30" max="30" id="adjSubuh" />
+                <button type="button" class="btn-step focusable" data-adj-target="adjSubuh" data-adj-delta="1" aria-label="Tambah Shubuh">+</button>
+              </div>
+            </div>
+            <div class="adj-item">
+              <span>Syuruq</span>
+              <div class="stepper">
+                <button type="button" class="btn-step focusable" data-adj-target="adjTerbit" data-adj-delta="-1" aria-label="Kurangi Syuruq">−</button>
+                <input type="number" min="-30" max="30" id="adjTerbit" />
+                <button type="button" class="btn-step focusable" data-adj-target="adjTerbit" data-adj-delta="1" aria-label="Tambah Syuruq">+</button>
+              </div>
+            </div>
+            <div class="adj-item">
+              <span>Dzuhur</span>
+              <div class="stepper">
+                <button type="button" class="btn-step focusable" data-adj-target="adjDzuhur" data-adj-delta="-1" aria-label="Kurangi Dzuhur">−</button>
+                <input type="number" min="-30" max="30" id="adjDzuhur" />
+                <button type="button" class="btn-step focusable" data-adj-target="adjDzuhur" data-adj-delta="1" aria-label="Tambah Dzuhur">+</button>
+              </div>
+            </div>
+            <div class="adj-item">
+              <span>Ashar</span>
+              <div class="stepper">
+                <button type="button" class="btn-step focusable" data-adj-target="adjAshar" data-adj-delta="-1" aria-label="Kurangi Ashar">−</button>
+                <input type="number" min="-30" max="30" id="adjAshar" />
+                <button type="button" class="btn-step focusable" data-adj-target="adjAshar" data-adj-delta="1" aria-label="Tambah Ashar">+</button>
+              </div>
+            </div>
+            <div class="adj-item">
+              <span>Maghrib</span>
+              <div class="stepper">
+                <button type="button" class="btn-step focusable" data-adj-target="adjMaghrib" data-adj-delta="-1" aria-label="Kurangi Maghrib">−</button>
+                <input type="number" min="-30" max="30" id="adjMaghrib" />
+                <button type="button" class="btn-step focusable" data-adj-target="adjMaghrib" data-adj-delta="1" aria-label="Tambah Maghrib">+</button>
+              </div>
+            </div>
+            <div class="adj-item">
+              <span>Isya</span>
+              <div class="stepper">
+                <button type="button" class="btn-step focusable" data-adj-target="adjIsya" data-adj-delta="-1" aria-label="Kurangi Isya">−</button>
+                <input type="number" min="-30" max="30" id="adjIsya" />
+                <button type="button" class="btn-step focusable" data-adj-target="adjIsya" data-adj-delta="1" aria-label="Tambah Isya">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Durasi Iqamah (Menit) &amp; Audio</h3>
+          <div class="form-grid five-cols">
+            <label><span>Subuh</span><input type="number" min="0" max="30" id="iqSubuh" /></label>
+            <label><span>Dzuhur</span><input type="number" min="0" max="30" id="iqDzuhur" /></label>
+            <label><span>Ashar</span><input type="number" min="0" max="30" id="iqAshar" /></label>
+            <label><span>Maghrib</span><input type="number" min="0" max="30" id="iqMaghrib" /></label>
+            <label><span>Isya</span><input type="number" min="0" max="30" id="iqIsya" /></label>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="inpSoundEnabled" />
+            <span>Bunyikan nada pengingat saat masuk waktu sholat &amp; selesai Iqamah</span>
+          </label>
+        </div>
+
+        <div class="form-section">
+          <h3>Teks Berjalan (Bawah) &amp; Info Kanan</h3>
+          <label>
+            <span>Teks Berjalan (pisahkan antar pesan dengan tanda • )</span>
+            <textarea id="inpTicker" rows="2"></textarea>
+          </label>
+          <label>
+            <span>Keterangan Kanan (kosongkan untuk hitung mundur hari besar Islam otomatis)</span>
+            <input type="text" id="inpCustomEvent" placeholder="Contoh: Kajian Ba'da Maghrib Bersama Ustadz..." />
+          </label>
+        </div>
+
+        <div class="form-section">
+          <h3>Sinkronisasi TV &amp; HP (Ekspor / Impor)</h3>
+          <div class="sync-actions">
+            <button type="button" class="btn-secondary focusable" id="btnExportConfig">Ekspor Pengaturan (Salin JSON)</button>
+            <button type="button" class="btn-secondary focusable" id="btnImportConfig">Impor Pengaturan</button>
+            <button type="button" class="btn-secondary focusable" id="btnTestIqamah">Uji Layar Iqamah</button>
+            <button type="button" class="btn-danger focusable" id="btnResetConfig">Reset Default</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn-primary focusable">Simpan Pengaturan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./praytimes.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
